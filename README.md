@@ -1,45 +1,28 @@
 # Products App
 
-A minimal end-to-end app: Next.js (React) frontend → Spring Boot backend → Postgres. Lists products and creates a product.
+A minimal end-to-end app: Next.js (React) frontend → Spring Boot backend with in-memory mock data. Lists products and creates a product.
 
 ## Prerequisites
 
 - Node.js 24 LTS or newer (`nvm use` in `frontend/` reads `.nvmrc`)
-- Gradle is running on JDK 25, specifically Amazon Corretto 25.0.4.1
-- Docker and Docker Compose (for Postgres)
+- JDK 17 (the Gradle toolchain targets Java 17)
 
-## Database setup
+## Mock data
 
-From the repo root, start Postgres:
+The backend does not use a database. Products live in memory in `ProductRepository`, which starts with three mock products:
 
-```bash
-docker compose up -d db
-```
+| id | name |
+|----|------|
+| 1 | Safety Glasses |
+| 2 | Work Gloves |
+| 3 | Cordless Drill |
 
-This starts Postgres 16 on port 6000 with database `productsdb`, username and password have been removed (see `docker-compose.yml`).
-
-The `products` table is created automatically when the backend starts, from `backend/src/main/resources/schema.sql`:
-
-```sql
-CREATE TABLE IF NOT EXISTS products (
-  id   BIGSERIAL PRIMARY KEY,
-  name VARCHAR(255) NOT NULL
-);
-```
-
-To create it manually instead:
-
-```bash
-docker compose exec db psql -U products -d productsdb \
-  -c "CREATE TABLE IF NOT EXISTS products (id BIGSERIAL PRIMARY KEY, name VARCHAR(255) NOT NULL);"
-```
-
-To reset all data: `docker compose down -v`.
+Products you create are kept until the backend restarts, then the list resets to these three.
 
 ## Start backend
 
 ```bash
-cd backend
+cd backend/products-api
 ./gradlew bootRun
 ```
 
@@ -62,7 +45,7 @@ Runs on http://localhost:3000 and calls the backend at http://localhost:8080 (ov
 
 1. Open http://localhost:3000
 2. Create a product named `P1`
-3. Confirm `P1` appears in the list (refresh to confirm it persisted)
+3. Confirm `P1` appears in the list (it stays after a page refresh, but not after a backend restart)
 
 Optional API check:
 
